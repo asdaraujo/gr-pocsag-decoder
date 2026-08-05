@@ -41,7 +41,7 @@ class PocsagBatch(object):
         """
         # print batch[0:32]
         if len(batch) != 544:
-            print "invalid batch len"
+            print("invalid batch len")
             return False
         elif batch[0:32] != FRAME_SYNC_CODE:
             # print "invalid FSC", batch[0:32], '{0:b}'.format(int(

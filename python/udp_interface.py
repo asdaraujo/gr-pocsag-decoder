@@ -10,8 +10,12 @@
 
     TODO: look into just using a sizeable queue as data structure
 """
+import logging
 import socket
 
+logging.basicConfig(level=logging.INFO)
+#logging.basicConfig(level=logging.DEBUG)
+LOG = logging.getLogger('udp_interface')
 
 class UdpInterface(object):
     def __init__(self, addr, port, payload_size):
@@ -28,7 +32,6 @@ class UdpInterface(object):
         """
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.bind((self.addr, self.port))
-        print "connected to socket"
         return sock
 
     def read_socket(self):
@@ -41,17 +44,17 @@ class UdpInterface(object):
         data = bytearray(data)
 
         for i in data:
-            bit = i ^ 1
-            self.buffer.append(str(bit))
+            self.buffer.append(str(i))
 
-    def clean_buffer(self, last_idx):
+    def clean_buffer(self, last_idx=None):
         """
             remove data that is no longer useful in the buffer
             will create a new buffer from curr_buffer[last_idx:]
 
             may perform other actions eventually
         """
-        # prev_len = len(self.buffer)
+        if last_idx is None:
+            last_idx = len(self.buffer)
         self.buffer = self.buffer[last_idx:]
 
         # print "clean_buffer info", prev_len, len(self.buffer), last_idx

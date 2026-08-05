@@ -1,6 +1,7 @@
 """
     Program to read pocsag_bits and figure out if it can find any of the codewords I want
 """
+import logging
 import socket
 import binascii
 from pocsag_batch import PocsagBatch, contains_fsc
@@ -8,11 +9,16 @@ from pocsag_frame import PocsagIdleFrame, PocsagMessageWord, PocsagAddressWord
 from pocsag_message import PocsagMessage
 from udp_interface import UdpInterface
 
+#logging.basicConfig(level=logging.DEBUG)
+logging.basicConfig(level=logging.INFO)
+LOG = logging.getLogger('reader')
+
 FILE_NAME = "./pocsag_bits"
 UDP_IP_ADDR = "127.0.0.1"  # localhost
 UDP_PORT = 5125
 PAYLOAD_SIZE = 1472  # default GNURadio payload size (in bytes)
 PREAMBLE = "10"*288
+FSC = "01111100110100100001010111011000"
 BATCH_SIZE = 544
 
 # should we use net or file?
@@ -33,10 +39,18 @@ def from_net():
     """
     # initialize udp connection
     conn = UdpInterface(UDP_IP_ADDR, UDP_PORT, PAYLOAD_SIZE)
+    LOG.debug(f"interface instantiated")
     while True:
+        LOG.debug(f"waiting for data")
         conn.read_socket()
-        # print "conn buffer len", len(conn.buffer)
+        print(conn.buffer)
+        exit()
+        LOG.debug(f"conn buffer len = {len(conn.buffer)}")
+        with open('/tmp/net.dmp', 'a') as f:
+            f.write(''.join(conn.buffer))
 
+        # flip bits
+        bits = [b for b in conn.buffer]
         # TODO: try looking for only FSCs
         # it is possible we are getting bit errors during preamble and it's messing us up
         # hard to say because idk the error rate, but 576 correct in a row seems like a lot
@@ -45,8 +59,13 @@ def from_net():
 
             bit_slice = conn.buffer[idx: idx + 576]
             bit_str = ''.join(bit_slice)
+            #LOG.debug(f'slice = {bit_str[:8]} {bit_str[8:16]} {bit_str[16:24]} {bit_str[24:32]}')
+
+            if bit_str[:32] == FSC:
+                LOG.debug('Matched FSC')
 
             if bit_str == PREAMBLE:
+                LOG.debug('Matched PREAMBLE')
                 idx += 576
 
                 # read in more data from socket so that we get the full message
@@ -58,7 +77,7 @@ def from_net():
                 # if there were batches, increment by 544 bits per batch
                 # if the batch wasn't valid, only increment by 1
                 if len(batches) != 0:
-                    print len(batches)
+                    print(len(batches))
                     idx += BATCH_SIZE * len(batches)
 
                     # since we found data, we should remove the previous part of the buffer
@@ -104,7 +123,7 @@ def from_file():
             # if there were batches, increment by 544 bits per batch
             # if the batch wasn't valid, only increment by 1
             if len(batches) != 0:
-                print len(batches)
+                print(len(batches))
                 idx += BATCH_SIZE * len(batches)
 
             else:
@@ -201,7 +220,7 @@ def parse_batches(batches):
     # iterate through each batch and combine all the Pocsag messages
     # then print out ascii characters
     # will figure out what to do with addresses
-    print "******** NEW PREAMBLE *************"
+    print("******** NEW PREAMBLE *************")
     flattened_codewords = []
     for batch in batches:
         for frame in batch.frames:
@@ -237,7 +256,7 @@ def parse_batches(batches):
 
     # read through message objs
     for message in messages:
-        print "NEW MESSAGE"
+        print("NEW MESSAGE")
         message.read_alphanum()
 
 

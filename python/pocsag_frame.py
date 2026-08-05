@@ -84,7 +84,7 @@ class PocsagCodeWord(object):
         if is_valid:
             return True
         else:
-            print "invalid", self.word, self.word.count("1"), self.parity
+            print("invalid", self.word, self.word.count("1"), self.parity)
             return False
 
     def get_data(self):

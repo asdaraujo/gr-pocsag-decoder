@@ -9,6 +9,10 @@
       <value></value>
     </param>
     <param>
+      <key>copyright</key>
+      <value>Andre Araujo</value>
+    </param>
+    <param>
       <key>window_size</key>
       <value></value>
     </param>

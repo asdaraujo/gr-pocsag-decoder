@@ -41,12 +41,12 @@ class PocsagMessage(object):
     def read_alphanum(self):
         """ TEMP method to read alphanum for debug"""
         self._decode_alphanum_message()
-        print self.message_out
+        print(self.message_out)
 
     def read_bcd(self):
         """TEMP method to read bcd for debug"""
         self._decode_bcd_message()
-        print self.bcd_out
+        print(self.bcd_out)
 
     def _determine_message_type(self):
         raise NotImplementedError
@@ -113,7 +113,7 @@ class PocsagMessage(object):
                         bcd_text = BCD_SPECIAL_CHARS[bcd_val - 10] + bcd_text
 
                 else:
-                    print "Error: byte less than 4 bits"
+                    print("Error: byte less than 4 bits")
 
             idx += 20
 
